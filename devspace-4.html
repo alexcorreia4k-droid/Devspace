@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevSpace</title>
+
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+
+<style>
+:root {
+  --bg: #080c12;
+  --surface: #0e1420;
+  --surface2: #151d2e;
+  --border: #1e2d45;
+  --accent-study: #00e5ff;
+  --accent-proj: #10b981;
+  --accent2: #7c3aed;
+  --text: #e2eaf7;
+  --muted: #4a5f7a;
+  --danger: #f43f5e;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Syne', sans-serif;
+  --accent: var(--accent-study);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-mono);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── AUTH SCREENS ── */
+#authScreen {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  overflow: auto;
+}
+
+#authScreen::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,229,255,.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(124,58,237,.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 60% 80%, rgba(16,185,129,.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px 40px;
+  width: 100%;
+  max-width: 420px;
+  margin: 20px;
+  position: relative;
+  animation: fadeUp .35s ease;
+  box-shadow: 0 40px 80px rgba(0,0,0,.5);
+}
+
+.auth-logo {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.auth-logo-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent-study);
+  box-shadow: 0 0 14px var(--accent-study);
+  animation: pulse 2s infinite;
+}
+
+.auth-sub {
+  font-size: 11px; color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.auth-title {
+  font-family: var(--font-display);
+  font-size: 16px; font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.auth-field {
+  margin-bottom: 14px;
+}
+
+.auth-field label {
+  display: block; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--muted); margin-bottom: 5px;
+}
+
+.auth-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+  transition: border-color .2s;
+}
+.auth-input:focus { border-color: var(--accent-study); }
+.auth-input::placeholder { color: var(--muted); }
+
+/* Avatar upload */
+.avatar-upload-area {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 16px;
+}
+
+.avatar-preview {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.avatar-preview:hover { border-color: var(--accent-study); }
+.avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+.avatar-upload-info { font-size: 10px; color: var(--muted); line-height: 1.6; }
+.avatar-upload-btn {
+  font-size: 10px; color: var(--accent-study);
+  cursor: pointer; text-decoration: underline;
+  background: none; border: none; font-family: var(--font-mono);
+  padding: 0;
+}
+
+.auth-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  transition: opacity .2s, transform .1s;
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.auth-btn:active { transform: scale(.98); }
+.auth-btn-primary {
+  background: linear-gradient(135deg, #00c4e0, #7c3aed);
+  color: #fff;
+}
+.auth-btn-primary:hover { opacity: .9; }
+.auth-btn-secondary {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text); margin-top: 8px;
+}
+.auth-btn-secondary:hover { border-color: var(--muted); }
+
+.auth-link {
+  font-size: 10px; color: var(--muted);
+  text-align: center; margin-top: 16px;
+}
+.auth-link a {
+  color: var(--accent-study); cursor: pointer;
+  text-decoration: none;
+}
+.auth-link a:hover { text-decoration: underline; }
+
+.auth-error {
+  background: rgba(244,63,94,.1);
+  border: 1px solid rgba(244,63,94,.3);
+  border-radius: 6px; padding: 8px 12px;
+  font-size: 11px; color: #f43f5e;
+  margin-bottom: 12px; display: none;
+}
+
+.auth-success {
+  background: rgba(16,185,129,.1);
+  border: 1px solid rgba(16,185,129,.3);
+  border-radius: 6px; padding: 8px 12px;
+  font-size: 11px; color: #10b981;
+  margin-bottom: 12px; display: none;
+}
+
+.auth-divider {
+  display: flex; align-items: center; gap: 10px;
+  margin: 16px 0; font-size: 10px; color: var(--muted);
+}
+.auth-divider::before, .auth-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 230px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  padding: 16px 14px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent-study);
+  box-shadow: 0 0 10px var(--accent-study);
+  animation: pulse 2s infinite;
+  transition: background .3s, box-shadow .3s;
+}
+
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+
+.area-tabs { display: flex; gap: 4px; }
+
+.area-tab {
+  flex: 1; padding: 6px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px; cursor: pointer; transition: .15s;
+  text-align: center; font-weight: 600;
+}
+.area-tab.active-study { background: rgba(0,229,255,.1); border-color: var(--accent-study); color: var(--accent-study); }
+.area-tab.active-proj  { background: rgba(16,185,129,.1); border-color: var(--accent-proj);  color: var(--accent-proj); }
+
+.sidebar-section {
+  padding: 10px 14px 6px;
+  font-size: 9px; letter-spacing: 2px;
+  color: var(--muted); font-weight: 600;
+  text-transform: uppercase;
+}
+
+.folder-creator { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 5px; }
+.input-row { display: flex; gap: 5px; }
+
+.f-input {
+  flex: 1; background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 9px;
+  color: var(--text); font-family: var(--font-mono);
+  font-size: 11px; outline: none; transition: border-color .2s;
+}
+.f-input::placeholder { color: var(--muted); }
+.f-input:focus { border-color: var(--accent); }
+
+.color-pick { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); padding: 2px; background: var(--surface2); cursor: pointer; }
+.icon-pick { width: 32px; text-align: center; font-size: 14px; }
+
+.btn-create {
+  background: linear-gradient(135deg, var(--accent2), #4f46e5);
+  border: none; border-radius: 6px; padding: 7px;
+  color: #fff; font-family: var(--font-display); font-size: 11px;
+  font-weight: 600; cursor: pointer; transition: opacity .2s, transform .1s;
+}
+.btn-create:hover { opacity: .85; }
+.btn-create:active { transform: scale(.97); }
+
+.lang-select {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 9px;
+  color: var(--text); font-family: var(--font-mono);
+  font-size: 11px; outline: none; cursor: pointer;
+}
+.lang-select:focus { border-color: var(--accent-proj); }
+
+.folder-list { flex: 1; overflow-y: auto; padding: 0 10px 10px; }
+.folder-list::-webkit-scrollbar { width: 3px; }
+.folder-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.folder-item {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 9px; border-radius: 8px; cursor: pointer;
+  transition: .15s; border: 1px solid transparent;
+  margin-bottom: 3px; font-size: 11px;
+}
+.folder-item:hover { background: var(--surface2); border-color: var(--border); }
+.folder-item.active { background: var(--surface2); border-color: var(--accent); }
+
+.folder-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+.folder-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-count { font-size: 9px; background: var(--surface); border: 1px solid var(--border); padding: 1px 5px; border-radius: 10px; color: var(--muted); }
+.folder-lang-badge { font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 700; letter-spacing: 0.3px; }
+.folder-delete { display: none; background: none; border: none; color: var(--danger); cursor: pointer; font-size: 11px; padding: 0 2px; }
+.folder-item:hover .folder-delete { display: block; }
+.drop-target { border: 1px dashed var(--accent) !important; background: rgba(0,229,255,.04) !important; }
+
+/* ── USER PROFILE STRIP (sidebar bottom) ── */
+.user-strip {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 9px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.user-strip:hover { background: var(--surface2); }
+
+.user-strip-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; overflow: hidden; flex-shrink: 0;
+}
+.user-strip-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-strip-info { flex: 1; overflow: hidden; }
+.user-strip-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-strip-email { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-strip-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  padding: 12px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px; background: var(--surface);
+}
+
+.area-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase; }
+.badge-study { background: rgba(0,229,255,.12); color: var(--accent-study); }
+.badge-proj  { background: rgba(16,185,129,.12); color: var(--accent-proj); }
+
+.breadcrumb { font-family: var(--font-display); font-size: 12px; color: var(--muted); flex: 1; }
+.breadcrumb span { color: var(--text); font-weight: 600; }
+
+.view-toggle { display: flex; gap: 4px; }
+.view-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 5px 7px; border-radius: 5px; cursor: pointer; font-size: 13px; transition: .15s; }
+.view-btn.active, .view-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+.dropzone {
+  margin: 14px 18px 0;
+  border: 2px dashed var(--border); border-radius: 12px; padding: 14px 18px;
+  cursor: pointer; transition: all .2s;
+  background: linear-gradient(135deg, rgba(124,58,237,.02), rgba(0,229,255,.02));
+}
+.dropzone.drag-over { border-color: var(--accent); background: rgba(0,229,255,.05); }
+.drop-inner { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.drop-icon { font-size: 22px; }
+.drop-text { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.drop-text strong { color: var(--accent); }
+
+.file-input-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 7px; cursor: pointer;
+  font-size: 11px; font-family: var(--font-mono); transition: .15s; color: var(--text);
+}
+.file-input-label:hover { border-color: var(--accent); color: var(--accent); }
+#fileInput { display: none; }
+
+.content-area { flex: 1; overflow-y: auto; padding: 14px 18px; }
+.content-area::-webkit-scrollbar { width: 4px; }
+.content-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 9px; margin-bottom: 14px; }
+
+.file-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 8px; cursor: pointer;
+  transition: .15s; display: flex; flex-direction: column;
+  align-items: center; gap: 7px; text-align: center;
+  position: relative; animation: fadeUp .2s ease;
+}
+.file-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.file-icon { font-size: 26px; line-height: 1; }
+.file-name { font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+.file-size { font-size: 9px; color: var(--muted); }
+.file-ext-badge { font-size: 8px; font-weight: 700; padding: 2px 5px; border-radius: 3px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+.file-del { display: none; position: absolute; top: 4px; right: 4px; background: var(--danger); border: none; border-radius: 3px; color: #fff; font-size: 9px; padding: 2px 4px; cursor: pointer; }
+.file-card:hover .file-del { display: block; }
+
+.file-list-view { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.file-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; transition: .15s; animation: fadeUp .2s ease; position: relative; }
+.file-row:hover { border-color: var(--accent); }
+.file-row .file-icon { font-size: 15px; }
+.file-row .file-name { flex: 1; font-size: 11px; }
+.file-row .file-size { font-size: 10px; color: var(--muted); }
+.file-row .file-del { display: none; position: static; border-radius: 4px; font-size: 10px; }
+.file-row:hover .file-del { display: block; }
+
+.proj-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; animation: fadeUp .25s ease; transition: border-color .15s; }
+.proj-card:hover { border-color: rgba(16,185,129,.4); }
+.proj-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.proj-card-icon { font-size: 24px; }
+.proj-card-info { flex: 1; }
+.proj-card-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.proj-card-meta { font-size: 10px; color: var(--muted); }
+.proj-card-actions { display: flex; gap: 6px; }
+
+.proj-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 10px; font-family: var(--font-mono); transition: .15s; }
+.proj-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+.proj-files-section { margin-bottom: 12px; }
+.proj-section-label { font-size: 9px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; font-weight: 600; }
+
+.proj-file-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; background: var(--surface2); cursor: pointer; transition: .15s; font-size: 11px; margin-bottom: 4px; }
+.proj-file-row:hover { background: rgba(16,185,129,.08); }
+.proj-file-row .f-icon { font-size: 14px; }
+.proj-file-row .f-name { flex: 1; }
+.proj-file-row .f-size { font-size: 9px; color: var(--muted); }
+.proj-file-row .f-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; opacity: 0; transition: opacity .15s; }
+.proj-file-row:hover .f-del { opacity: 1; color: var(--danger); }
+
+.proj-doc-section { padding-top: 12px; border-top: 1px solid var(--border); }
+.proj-doc-area { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-family: var(--font-mono); font-size: 11px; resize: vertical; min-height: 70px; outline: none; transition: border-color .2s; line-height: 1.7; }
+.proj-doc-area:focus { border-color: var(--accent-proj); }
+.proj-doc-area::placeholder { color: var(--muted); }
+
+.preview-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; animation: fadeUp .25s ease; margin-bottom: 14px; }
+.preview-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+.preview-title { font-family: var(--font-display); font-size: 12px; font-weight: 600; color: var(--accent); }
+.preview-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 15px; transition: color .15s; }
+.preview-close:hover { color: var(--danger); }
+.preview-body { padding: 14px; max-height: 52vh; overflow-y: auto; }
+.preview-body::-webkit-scrollbar { width: 3px; }
+.preview-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.preview-body img { max-width: 100%; border-radius: 8px; }
+.preview-body canvas { max-width: 100%; border-radius: 6px; margin-bottom: 8px; display: block; }
+.preview-body pre { background: #0d1117; border-radius: 8px; padding: 12px; font-size: 11px; overflow-x: auto; }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--muted); gap: 10px; text-align: center; padding: 40px; }
+.empty-state .big { font-size: 44px; }
+.empty-state h3 { font-family: var(--font-display); color: var(--text); font-size: 14px; }
+.empty-state p { font-size: 11px; line-height: 1.7; max-width: 230px; }
+
+.no-files { text-align: center; padding: 24px; color: var(--muted); }
+.no-files .big { font-size: 28px; margin-bottom: 6px; }
+.no-files p { font-size: 11px; line-height: 1.6; }
+
+.stats-bar { padding: 7px 18px; border-top: 1px solid var(--border); background: var(--surface); display: flex; gap: 18px; font-size: 10px; color: var(--muted); }
+.stat { display: flex; align-items: center; gap: 5px; }
+.stat-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+.toast { position: fixed; bottom: 18px; right: 18px; background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--accent-proj); padding: 9px 14px; border-radius: 8px; font-size: 11px; color: var(--text); animation: slideIn .3s ease; z-index: 9999; max-width: 250px; }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(8,12,18,.85);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+  animation: fadeIn .2s ease;
+}
+.modal-overlay.hidden { display: none; }
+
+.modal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px 32px;
+  width: 100%; max-width: 400px; margin: 20px;
+  box-shadow: 0 30px 60px rgba(0,0,0,.5);
+  animation: fadeUp .25s ease;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 15px; font-weight: 700; margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 16px;
+}
+.modal-close:hover { color: var(--text); }
+
+/* ── BOT CHAT ── */
+#botBtn {
+  position: fixed; bottom: 20px; right: 20px; z-index: 400;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, #00c4e0, #7c3aed);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 20px rgba(0,229,255,.3);
+  transition: transform .2s, box-shadow .2s;
+  display: none;
+}
+#botBtn:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(0,229,255,.4); }
+
+#botPanel {
+  position: fixed; bottom: 78px; right: 20px; z-index: 400;
+  width: 320px; max-height: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: flex; flex-direction: column;
+  box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  overflow: hidden;
+  animation: fadeUp .25s ease;
+}
+#botPanel.hidden { display: none; }
+
+.bot-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 9px;
+  background: var(--surface2);
+}
+.bot-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, #00c4e0, #7c3aed);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.bot-name { font-family: var(--font-display); font-size: 12px; font-weight: 700; }
+.bot-status { font-size: 9px; color: var(--accent-study); }
+.bot-close { margin-left: auto; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; }
+
+.bot-messages {
+  flex: 1; overflow-y: auto; padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.bot-messages::-webkit-scrollbar { width: 3px; }
+.bot-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.bot-msg {
+  max-width: 85%; font-size: 11px; line-height: 1.6;
+  padding: 8px 11px; border-radius: 10px;
+  animation: fadeUp .2s ease;
+}
+.bot-msg.bot { background: var(--surface2); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 3px; }
+.bot-msg.user { background: rgba(0,229,255,.1); border: 1px solid rgba(0,229,255,.2); color: var(--accent-study); align-self: flex-end; border-bottom-right-radius: 3px; }
+
+.bot-typing { display: flex; align-items: center; gap: 4px; padding: 8px 11px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; border-bottom-left-radius: 3px; align-self: flex-start; }
+.bot-typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: typing 1.2s infinite; }
+.bot-typing span:nth-child(2) { animation-delay: .2s; }
+.bot-typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes typing { 0%,60%,100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+.bot-suggestions {
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 12px;
+}
+.bot-suggestion {
+  font-size: 9px; padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 20px; background: var(--surface2);
+  cursor: pointer; transition: .15s; color: var(--muted);
+}
+.bot-suggestion:hover { border-color: var(--accent-study); color: var(--accent-study); }
+
+.bot-input-row {
+  display: flex; gap: 6px; padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}
+.bot-input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px;
+  color: var(--text); font-family: var(--font-mono); font-size: 11px;
+  outline: none; transition: border-color .2s;
+}
+.bot-input:focus { border-color: var(--accent-study); }
+.bot-input::placeholder { color: var(--muted); }
+.bot-send {
+  background: linear-gradient(135deg, #00c4e0, #7c3aed);
+  border: none; border-radius: 8px; padding: 7px 10px;
+  cursor: pointer; font-size: 13px; transition: opacity .2s;
+}
+.bot-send:hover { opacity: .85; }
+
+@keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+@keyframes fadeUp  { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ AUTH SCREEN ══════════════════ -->
+<div id="authScreen">
+  <!-- LOGIN -->
+  <div class="auth-card" id="panelLogin">
+    <div class="auth-logo">
+      <div class="auth-logo-dot"></div>
+      DevSpace
+    </div>
+    <div class="auth-sub">Seu espaço inteligente de desenvolvimento</div>
+    <div class="auth-title">Entrar na conta</div>
+    <div class="auth-error" id="loginError"></div>
+    <div class="auth-field">
+      <label>E-mail</label>
+      <input class="auth-input" type="email" id="loginEmail" placeholder="seu@email.com">
+    </div>
+    <div class="auth-field">
+      <label>Senha</label>
+      <input class="auth-input" type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="auth-btn auth-btn-primary" onclick="doLogin()">→ Entrar</button>
+    <div class="auth-link" style="margin-top:10px">
+      <a onclick="showPanel('panelRecover')">Esqueci minha senha</a>
+    </div>
+    <div class="auth-divider">ou</div>
+    <button class="auth-btn auth-btn-secondary" onclick="showPanel('panelRegister')">Criar nova conta</button>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="auth-card" id="panelRegister" style="display:none">
+    <div class="auth-logo"><div class="auth-logo-dot"></div>DevSpace</div>
+    <div class="auth-sub">Crie sua conta gratuita</div>
+    <div class="auth-title">Cadastro</div>
+    <div class="auth-error" id="regError"></div>
+
+    <div class="avatar-upload-area">
+      <div class="avatar-preview" id="regAvatarPreview" onclick="document.getElementById('regAvatarInput').click()">👤</div>
+      <div>
+        <div class="avatar-upload-info">Foto de perfil<br>JPG, PNG • máx 2 MB</div>
+        <button class="avatar-upload-btn" onclick="document.getElementById('regAvatarInput').click()">Escolher foto</button>
+        <input type="file" id="regAvatarInput" accept="image/*" style="display:none" onchange="previewAvatar(this,'regAvatarPreview','regAvatarData')">
+        <input type="hidden" id="regAvatarData">
+      </div>
+    </div>
+
+    <div class="auth-field">
+      <label>Nome completo</label>
+      <input class="auth-input" type="text" id="regName" placeholder="Seu nome">
+    </div>
+    <div class="auth-field">
+      <label>E-mail</label>
+      <input class="auth-input" type="email" id="regEmail" placeholder="seu@email.com">
+    </div>
+    <div class="auth-field">
+      <label>Senha</label>
+      <input class="auth-input" type="password" id="regPass" placeholder="Mínimo 6 caracteres">
+    </div>
+    <div class="auth-field">
+      <label>Confirmar senha</label>
+      <input class="auth-input" type="password" id="regPass2" placeholder="Repita a senha" onkeydown="if(event.key==='Enter')doRegister()">
+    </div>
+    <button class="auth-btn auth-btn-primary" onclick="doRegister()">✓ Criar conta</button>
+    <div class="auth-link"><a onclick="showPanel('panelLogin')">← Voltar ao login</a></div>
+  </div>
+
+  <!-- RECOVER PASSWORD -->
+  <div class="auth-card" id="panelRecover" style="display:none">
+    <div class="auth-logo"><div class="auth-logo-dot"></div>DevSpace</div>
+    <div class="auth-title">Recuperar senha</div>
+    <div class="auth-error" id="recoverError"></div>
+    <div class="auth-success" id="recoverSuccess"></div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:16px;line-height:1.7">
+      Informe seu e-mail cadastrado. Enviaremos as instruções para redefinir sua senha.
+    </p>
+    <div class="auth-field">
+      <label>E-mail cadastrado</label>
+      <input class="auth-input" type="email" id="recoverEmail" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')doRecover()">
+    </div>
+    <button class="auth-btn auth-btn-primary" onclick="doRecover()">📧 Enviar instruções</button>
+    <div class="auth-link"><a onclick="showPanel('panelLogin')">← Voltar ao login</a></div>
+  </div>
+
+  <!-- RESET PASSWORD -->
+  <div class="auth-card" id="panelReset" style="display:none">
+    <div class="auth-logo"><div class="auth-logo-dot"></div>DevSpace</div>
+    <div class="auth-title">Nova senha</div>
+    <div class="auth-error" id="resetError"></div>
+    <div class="auth-success" id="resetSuccess"></div>
+    <div class="auth-field">
+      <label>Nova senha</label>
+      <input class="auth-input" type="password" id="resetPass" placeholder="Mínimo 6 caracteres">
+    </div>
+    <div class="auth-field">
+      <label>Confirmar nova senha</label>
+      <input class="auth-input" type="password" id="resetPass2" placeholder="Repita a nova senha" onkeydown="if(event.key==='Enter')doReset()">
+    </div>
+    <button class="auth-btn auth-btn-primary" onclick="doReset()">✓ Redefinir senha</button>
+  </div>
+</div>
+
+<!-- ══════════════════ PROFILE MODAL ══════════════════ -->
+<div class="modal-overlay hidden" id="profileModal">
+  <div class="modal-card" style="position:relative">
+    <div class="modal-title">⚙ Meu Perfil</div>
+    <button class="modal-close" onclick="closeProfile()">✕</button>
+    <div class="auth-error" id="profileError"></div>
+    <div class="auth-success" id="profileSuccess"></div>
+
+    <div class="avatar-upload-area">
+      <div class="avatar-preview" id="profileAvatarPreview" onclick="document.getElementById('profileAvatarInput').click()">👤</div>
+      <div>
+        <div class="avatar-upload-info">Foto de perfil<br>Clique para trocar</div>
+        <button class="avatar-upload-btn" onclick="document.getElementById('profileAvatarInput').click()">Trocar foto</button>
+        <input type="file" id="profileAvatarInput" accept="image/*" style="display:none" onchange="previewAvatar(this,'profileAvatarPreview','profileAvatarData')">
+        <input type="hidden" id="profileAvatarData">
+      </div>
+    </div>
+
+    <div class="auth-field">
+      <label>Nome</label>
+      <input class="auth-input" type="text" id="profileName" placeholder="Seu nome">
+    </div>
+    <div class="auth-field">
+      <label>E-mail</label>
+      <input class="auth-input" type="email" id="profileEmail" placeholder="seu@email.com">
+    </div>
+    <div class="auth-field">
+      <label>Nova senha (deixe em branco para manter)</label>
+      <input class="auth-input" type="password" id="profilePass" placeholder="Nova senha">
+    </div>
+
+    <button class="auth-btn auth-btn-primary" onclick="saveProfile()" style="margin-top:4px">💾 Salvar alterações</button>
+    <button class="auth-btn auth-btn-secondary" style="background:rgba(244,63,94,.1);border-color:rgba(244,63,94,.3);color:#f43f5e;margin-top:6px" onclick="doLogout()">Sair da conta</button>
+  </div>
+</div>
+
+<!-- ══════════════════ APP ══════════════════ -->
+<aside class="sidebar" id="appSidebar" style="display:none">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-dot" id="logoDot"></div>
+      DevSpace
+    </div>
+    <div class="area-tabs">
+      <button class="area-tab active-study" id="tabStudy" onclick="switchArea('study')">📚 Estudos</button>
+      <button class="area-tab" id="tabProj" onclick="switchArea('proj')">💻 Projetos</button>
+    </div>
+  </div>
+
+  <div class="sidebar-section" id="sidebarLabel">Nova Pasta</div>
+
+  <div class="folder-creator" id="studyCreator">
+    <input class="f-input" id="sName" placeholder="Nome da pasta">
+    <div class="input-row">
+      <input class="f-input icon-pick" id="sIcon" placeholder="📁" maxlength="2">
+      <input class="color-pick" type="color" id="sColor" value="#00e5ff">
+    </div>
+    <button class="btn-create" onclick="createItem('study')">+ Criar Pasta</button>
+  </div>
+
+  <div class="folder-creator" id="projCreator" style="display:none">
+    <input class="f-input" id="pName" placeholder="Nome do projeto">
+    <div class="input-row">
+      <input class="f-input icon-pick" id="pIcon" placeholder="🚀" maxlength="2">
+      <input class="color-pick" type="color" id="pColor" value="#10b981">
+    </div>
+    <select class="lang-select" id="pLang">
+      <option value="">Linguagem principal</option>
+      <option value="py">🐍 Python</option>
+      <option value="html">🌐 HTML / CSS</option>
+      <option value="js">⚡ JavaScript</option>
+      <option value="ts">🔷 TypeScript</option>
+      <option value="java">☕ Java</option>
+      <option value="c">⚙ C / C++</option>
+      <option value="cs">🎯 C#</option>
+      <option value="php">🐘 PHP</option>
+      <option value="rb">💎 Ruby</option>
+      <option value="go">🐹 Go</option>
+      <option value="rs">🦀 Rust</option>
+      <option value="other">📦 Outro</option>
+    </select>
+    <button class="btn-create" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="createItem('proj')">+ Criar Projeto</button>
+  </div>
+
+  <div class="sidebar-section" id="folderLabel">Pastas</div>
+  <div class="folder-list" id="folderList"></div>
+
+  <!-- User Strip -->
+  <div class="user-strip" id="userStrip" onclick="openProfile()">
+    <div class="user-strip-avatar" id="stripAvatar">👤</div>
+    <div class="user-strip-info">
+      <div class="user-strip-name" id="stripName">—</div>
+      <div class="user-strip-email" id="stripEmail">—</div>
+    </div>
+    <button class="user-strip-btn" title="Perfil">⚙</button>
+  </div>
+</aside>
+
+<main class="main" id="appMain" style="display:none">
+  <div class="topbar">
+    <div class="area-badge badge-study" id="areaBadge">ESTUDOS</div>
+    <div class="breadcrumb" id="breadcrumb">DevSpace / <span>Todos</span></div>
+    <div class="view-toggle" id="viewToggle">
+      <button class="view-btn active" id="btnGrid" onclick="setView('grid')" title="Grade">⊞</button>
+      <button class="view-btn" id="btnList" onclick="setView('list')" title="Lista">☰</button>
+    </div>
+  </div>
+
+  <div class="dropzone" id="dropzone"
+    ondragover="handleDragOver(event)"
+    ondragleave="handleDragLeave()"
+    ondrop="dropFile(event)">
+    <div class="drop-inner">
+      <div class="drop-icon" id="dropIcon">📂</div>
+      <div class="drop-text">
+        <strong id="dropLabel">Arraste arquivos aqui</strong><br>
+        <span id="dropSub">PDF, imagens, código, texto</span>
+      </div>
+      <label class="file-input-label" for="fileInput">⬆ Escolher arquivo</label>
+      <input type="file" id="fileInput" onchange="loadFile(event)" multiple>
+    </div>
+  </div>
+
+  <div class="content-area" id="contentArea"></div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-dot" id="dot1" style="background:var(--accent-study)"></div><span id="statFolders">0 pastas</span></div>
+    <div class="stat"><div class="stat-dot" style="background:var(--accent2)"></div><span id="statFiles">0 arquivos</span></div>
+    <div class="stat"><div class="stat-dot" style="background:var(--muted)"></div><span id="statArea">Estudos</span></div>
+  </div>
+</main>
+
+<!-- ══════════════════ BOT ══════════════════ -->
+<button id="botBtn" title="DevBot — Assistente IA" onclick="toggleBot()">🤖</button>
+
+<div id="botPanel" class="hidden">
+  <div class="bot-header">
+    <div class="bot-avatar">🤖</div>
+    <div>
+      <div class="bot-name">DevBot</div>
+      <div class="bot-status">● online • powered by Claude</div>
+    </div>
+    <button class="bot-close" onclick="toggleBot()">✕</button>
+  </div>
+  <div class="bot-messages" id="botMessages"></div>
+  <div class="bot-suggestions" id="botSuggestions"></div>
+  <div class="bot-input-row">
+    <input class="bot-input" id="botInput" placeholder="Pergunte algo…" onkeydown="if(event.key==='Enter')sendBot()">
+    <button class="bot-send" onclick="sendBot()">➤</button>
+  </div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ══════════════════════════════════════════════
+// DATABASE (localStorage-based)
+// ══════════════════════════════════════════════
+const DB = {
+  // Users table
+  getUsers() { return JSON.parse(localStorage.getItem('ds_users') || '[]'); },
+  saveUsers(u) { localStorage.setItem('ds_users', JSON.stringify(u)); },
+  findUser(email) { return this.getUsers().find(u => u.email.toLowerCase() === email.toLowerCase()); },
+  addUser(user) { const u = this.getUsers(); u.push(user); this.saveUsers(u); },
+  updateUser(email, patch) {
+    const u = this.getUsers();
+    const i = u.findIndex(x => x.email.toLowerCase() === email.toLowerCase());
+    if (i >= 0) { Object.assign(u[i], patch); this.saveUsers(u); }
+  },
+
+  // Session
+  getSession() { return JSON.parse(sessionStorage.getItem('ds_session') || 'null'); },
+  setSession(user) { sessionStorage.setItem('ds_session', JSON.stringify(user)); },
+  clearSession() { sessionStorage.removeItem('ds_session'); },
+
+  // Recovery tokens
+  getTokens() { return JSON.parse(localStorage.getItem('ds_tokens') || '{}'); },
+  setToken(email, token) { const t = this.getTokens(); t[email] = { token, exp: Date.now() + 600000 }; localStorage.setItem('ds_tokens', JSON.stringify(t)); },
+  validateToken(email, token) {
+    const t = this.getTokens();
+    const entry = t[email];
+    return entry && entry.token === token && entry.exp > Date.now();
+  },
+  clearToken(email) { const t = this.getTokens(); delete t[email]; localStorage.setItem('ds_tokens', JSON.stringify(t)); },
+
+  // User data (folders/files per user)
+  userKey(email, key) { return `ds_${btoa(email.toLowerCase())}_${key}`; },
+  getUserData(email, key) { return JSON.parse(localStorage.getItem(this.userKey(email, key)) || (key === 'pd' ? '{}' : '[]')); },
+  setUserData(email, key, val) { localStorage.setItem(this.userKey(email, key), JSON.stringify(val)); },
+};
+
+// ══════════════════════════════════════════════
+// AUTH HELPERS
+// ══════════════════════════════════════════════
+let recoverTarget = null; // email currently in recovery flow
+
+function showPanel(id) {
+  ['panelLogin','panelRegister','panelRecover','panelReset'].forEach(p => {
+    document.getElementById(p).style.display = p === id ? '' : 'none';
+  });
+  clearAuthMessages();
+}
+
+function clearAuthMessages() {
+  document.querySelectorAll('.auth-error, .auth-success').forEach(el => { el.style.display='none'; el.textContent=''; });
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+}
+function showSuccess(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+}
+
+function previewAvatar(input, previewId, dataId) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { toast('⚠ Imagem muito grande (máx 2 MB)'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const data = e.target.result;
+    document.getElementById(dataId).value = data;
+    const prev = document.getElementById(previewId);
+    prev.innerHTML = `<img src="${data}" alt="avatar">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  if (!email || !pass) { showError('loginError','Preencha todos os campos.'); return; }
+  const user = DB.findUser(email);
+  if (!user || user.password !== btoa(pass)) { showError('loginError','E-mail ou senha incorretos.'); return; }
+  DB.setSession(user);
+  enterApp(user);
+}
+
+function doRegister() {
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const avatar= document.getElementById('regAvatarData').value;
+
+  if (!name || !email || !pass) { showError('regError','Preencha nome, e-mail e senha.'); return; }
+  if (pass.length < 6) { showError('regError','Senha deve ter pelo menos 6 caracteres.'); return; }
+  if (pass !== pass2) { showError('regError','As senhas não coincidem.'); return; }
+  if (DB.findUser(email)) { showError('regError','Este e-mail já está cadastrado.'); return; }
+
+  const user = { name, email, password: btoa(pass), avatar: avatar || null, createdAt: Date.now() };
+  DB.addUser(user);
+  DB.setSession(user);
+  enterApp(user);
+}
+
+function doRecover() {
+  const email = document.getElementById('recoverEmail').value.trim();
+  if (!email) { showError('recoverError','Informe seu e-mail.'); return; }
+  if (!DB.findUser(email)) { showError('recoverError','E-mail não encontrado.'); return; }
+
+  // Simulate token (in real app this would be emailed)
+  const token = Math.random().toString(36).slice(2,8).toUpperCase();
+  DB.setToken(email, token);
+  recoverTarget = email;
+
+  showSuccess('recoverSuccess', `✓ Token gerado: ${token}\n(Em produção seria enviado por e-mail. Use-o abaixo.)`);
+  setTimeout(() => {
+    document.getElementById('recoverSuccess').style.whiteSpace = 'pre-line';
+    showPanel('panelReset');
+    // Pre-fill for demo
+    document.getElementById('resetSuccess').style.display = 'block';
+    document.getElementById('resetSuccess').textContent = `Use o token: ${token}  (campo oculto — preenchido automaticamente para demo)`;
+    // Store token value so reset knows
+    document.getElementById('resetPass').dataset.token = token;
+  }, 2000);
+}
+
+function doReset() {
+  const pass  = document.getElementById('resetPass').value;
+  const pass2 = document.getElementById('resetPass2').value;
+  const token = document.getElementById('resetPass').dataset.token;
+
+  if (!pass) { showError('resetError','Informe a nova senha.'); return; }
+  if (pass.length < 6) { showError('resetError','Senha deve ter pelo menos 6 caracteres.'); return; }
+  if (pass !== pass2) { showError('resetError','As senhas não coincidem.'); return; }
+  if (!recoverTarget) { showError('resetError','Sessão expirada. Tente novamente.'); return; }
+  if (!DB.validateToken(recoverTarget, token)) { showError('resetError','Token inválido ou expirado.'); return; }
+
+  DB.updateUser(recoverTarget, { password: btoa(pass) });
+  DB.clearToken(recoverTarget);
+  showSuccess('resetSuccess', '✓ Senha redefinida com sucesso!');
+  setTimeout(() => showPanel('panelLogin'), 1800);
+}
+
+function doLogout() {
+  DB.clearSession();
+  closeProfile();
+  leaveApp();
+}
+
+// ══════════════════════════════════════════════
+// APP ENTER / LEAVE
+// ══════════════════════════════════════════════
+function enterApp(user) {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appSidebar').style.display = '';
+  document.getElementById('appMain').style.display = '';
+  document.getElementById('botBtn').style.display = '';
+  updateUserStrip(user);
+  loadUserData(user.email);
+  renderFolders();
+  renderContent();
+  setTimeout(() => botGreet(user), 800);
+}
+
+function leaveApp() {
+  document.getElementById('authScreen').style.display = '';
+  document.getElementById('appSidebar').style.display = 'none';
+  document.getElementById('appMain').style.display = 'none';
+  document.getElementById('botBtn').style.display = 'none';
+  document.getElementById('botPanel').classList.add('hidden');
+  showPanel('panelLogin');
+}
+
+function updateUserStrip(user) {
+  document.getElementById('stripName').textContent = user.name;
+  document.getElementById('stripEmail').textContent = user.email;
+  const av = document.getElementById('stripAvatar');
+  if (user.avatar) av.innerHTML = `<img src="${user.avatar}" alt="avatar">`;
+  else av.textContent = user.name[0].toUpperCase();
+}
+
+// ══════════════════════════════════════════════
+// PROFILE MODAL
+// ══════════════════════════════════════════════
+function openProfile() {
+  const user = DB.getSession();
+  if (!user) return;
+  document.getElementById('profileName').value = user.name;
+  document.getElementById('profileEmail').value = user.email;
+  document.getElementById('profilePass').value = '';
+  document.getElementById('profileAvatarData').value = user.avatar || '';
+  const prev = document.getElementById('profileAvatarPreview');
+  if (user.avatar) prev.innerHTML = `<img src="${user.avatar}" alt="avatar">`;
+  else prev.textContent = user.name[0].toUpperCase();
+  clearAuthMessages();
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function closeProfile() {
+  document.getElementById('profileModal').classList.add('hidden');
+}
+
+function saveProfile() {
+  const user = DB.getSession();
+  if (!user) return;
+  const name   = document.getElementById('profileName').value.trim();
+  const email  = document.getElementById('profileEmail').value.trim();
+  const pass   = document.getElementById('profilePass').value;
+  const avatar = document.getElementById('profileAvatarData').value || user.avatar;
+
+  if (!name || !email) { showError('profileError','Nome e e-mail são obrigatórios.'); return; }
+  if (email !== user.email && DB.findUser(email)) { showError('profileError','E-mail já em uso.'); return; }
+  if (pass && pass.length < 6) { showError('profileError','Nova senha deve ter pelo menos 6 caracteres.'); return; }
+
+  const patch = { name, email, avatar };
+  if (pass) patch.password = btoa(pass);
+  DB.updateUser(user.email, patch);
+  const updated = { ...user, ...patch };
+  DB.setSession(updated);
+  updateUserStrip(updated);
+  showSuccess('profileSuccess','✓ Perfil atualizado com sucesso!');
+  setTimeout(closeProfile, 1200);
+}
+
+// ══════════════════════════════════════════════
+// USER DATA (folders/files)
+// ══════════════════════════════════════════════
+let area = 'study';
+let studyFolders = [], studyFiles = [], projFolders = [], projFiles = [], projDocs = {};
+let currentFolder = null, viewMode = 'grid', draggedFileId = null;
+const blobStore = {};
+
+function loadUserData(email) {
+  studyFolders = DB.getUserData(email, 'sf');
+  studyFiles   = DB.getUserData(email, 'sm');
+  projFolders  = DB.getUserData(email, 'pf');
+  projFiles    = DB.getUserData(email, 'pm');
+  projDocs     = DB.getUserData(email, 'pd');
+  currentFolder = null; area = 'study';
+}
+
+function saveData() {
+  const user = DB.getSession();
+  if (!user) return;
+  DB.setUserData(user.email, 'sf', studyFolders);
+  DB.setUserData(user.email, 'sm', studyFiles);
+  DB.setUserData(user.email, 'pf', projFolders);
+  DB.setUserData(user.email, 'pm', projFiles);
+  DB.setUserData(user.email, 'pd', projDocs);
+}
+
+function folders()   { return area === 'study' ? studyFolders : projFolders; }
+function filesMeta() { return area === 'study' ? studyFiles   : projFiles;   }
+
+// ══════════════════════════════════════════════
+// AUTO-LOGIN
+// ══════════════════════════════════════════════
+(function() {
+  const session = DB.getSession();
+  if (session) {
+    const fresh = DB.findUser(session.email);
+    if (fresh) { DB.setSession(fresh); enterApp(fresh); }
+    else DB.clearSession();
+  }
+})();
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// ══════════════════════════════════════════════
+// AREA SWITCH
+// ══════════════════════════════════════════════
+function switchArea(a) {
+  area = a; currentFolder = null;
+  const isProj = a === 'proj';
+  document.getElementById('logoDot').style.background  = isProj ? 'var(--accent-proj)' : 'var(--accent-study)';
+  document.getElementById('logoDot').style.boxShadow   = isProj ? '0 0 10px var(--accent-proj)' : '0 0 10px var(--accent-study)';
+  document.getElementById('tabStudy').className = 'area-tab' + (!isProj ? ' active-study' : '');
+  document.getElementById('tabProj').className  = 'area-tab' + (isProj  ? ' active-proj'  : '');
+  document.getElementById('areaBadge').textContent = isProj ? 'PROJETOS' : 'ESTUDOS';
+  document.getElementById('areaBadge').className   = 'area-badge ' + (isProj ? 'badge-proj' : 'badge-study');
+  document.getElementById('studyCreator').style.display = isProj ? 'none' : 'flex';
+  document.getElementById('projCreator').style.display  = isProj ? 'flex' : 'none';
+  document.getElementById('sidebarLabel').textContent = isProj ? 'Novo Projeto' : 'Nova Pasta';
+  document.getElementById('folderLabel').textContent   = isProj ? 'Projetos' : 'Pastas';
+  document.getElementById('dropIcon').textContent  = isProj ? '💻' : '📂';
+  document.getElementById('dropLabel').textContent = isProj ? 'Arraste arquivos do projeto' : 'Arraste arquivos aqui';
+  document.getElementById('dropSub').textContent   = isProj ? '.py, .html, .js, .css, .json…' : 'PDF, imagens, código, texto';
+  document.getElementById('dot1').style.background  = isProj ? 'var(--accent-proj)' : 'var(--accent-study)';
+  document.getElementById('statArea').textContent   = isProj ? 'Projetos' : 'Estudos';
+  document.getElementById('breadcrumb').innerHTML   = `DevSpace / <span>${isProj ? '💻 Projetos' : '📚 Estudos'}</span>`;
+  document.getElementById('viewToggle').style.opacity      = isProj ? '0.3' : '1';
+  document.getElementById('viewToggle').style.pointerEvents = isProj ? 'none' : 'auto';
+  if (!isProj) viewMode = 'grid';
+  renderFolders(); renderContent();
+}
+
+// ══════════════════════════════════════════════
+// FOLDERS
+// ══════════════════════════════════════════════
+function createItem(type) {
+  if (type === 'study') {
+    const name = document.getElementById('sName').value.trim();
+    if (!name) { toast('⚠ Digite um nome'); return; }
+    studyFolders.push({ id: Date.now(), name, icon: document.getElementById('sIcon').value || '📁', color: document.getElementById('sColor').value });
+    document.getElementById('sName').value = '';
+    toast('✓ Pasta "' + name + '" criada');
+  } else {
+    const name = document.getElementById('pName').value.trim();
+    if (!name) { toast('⚠ Digite um nome'); return; }
+    projFolders.push({ id: Date.now(), name, icon: document.getElementById('pIcon').value || '🚀', color: document.getElementById('pColor').value, lang: document.getElementById('pLang').value });
+    document.getElementById('pName').value = '';
+    document.getElementById('pLang').value = '';
+    toast('✓ Projeto "' + name + '" criado');
+  }
+  saveData(); renderFolders();
+}
+
+function deleteFolder(id) {
+  if (area === 'study') { studyFolders = studyFolders.filter(f => f.id !== id); studyFiles = studyFiles.filter(f => f.folder !== id); }
+  else { projFolders = projFolders.filter(f => f.id !== id); projFiles = projFiles.filter(f => f.folder !== id); delete projDocs[id]; }
+  if (currentFolder === id) currentFolder = null;
+  saveData(); renderFolders(); renderContent(); toast('🗑 Removido');
+}
+
+function renderFolders() {
+  const el = document.getElementById('folderList');
+  el.innerHTML = '';
+  const list = folders();
+  if (!list.length) { el.innerHTML = `<div style="font-size:10px;color:var(--muted);padding:10px;text-align:center">Nenhum${area==='proj'?' projeto':' pasta'} criado${area==='proj'?'':'a'}</div>`; updateStats(); return; }
+  const langColors = { py:'#3776ab',html:'#e34c26',js:'#f7df1e',ts:'#3178c6',java:'#ed8b00',c:'#888',cs:'#68217a',php:'#777bb4',rb:'#cc342d',go:'#00add8',rs:'#ce422b',other:'#666' };
+  list.forEach(f => {
+    const count = filesMeta().filter(x => x.folder === f.id).length;
+    const d = document.createElement('div');
+    d.className = 'folder-item' + (currentFolder === f.id ? ' active' : '');
+    let badge = '';
+    if (area === 'proj' && f.lang) { const bg = langColors[f.lang] || '#666'; badge = `<span class="folder-lang-badge" style="background:${bg}22;color:${bg};border:1px solid ${bg}44">${f.lang.toUpperCase()}</span>`; }
+    d.innerHTML = `<div class="folder-dot" style="background:${f.color}"></div><span class="folder-name">${f.icon} ${f.name}</span>${badge}<span class="folder-count">${count}</span><button class="folder-delete" onclick="event.stopPropagation();deleteFolder(${f.id})">✕</button>`;
+    d.onclick = () => selectFolder(f.id);
+    d.ondragover = e => { e.preventDefault(); d.classList.add('drop-target'); };
+    d.ondragleave = () => d.classList.remove('drop-target');
+    d.ondrop = () => { d.classList.remove('drop-target'); moveFileTo(f.id); };
+    el.appendChild(d);
+  });
+  updateStats();
+}
+
+function selectFolder(id) {
+  currentFolder = id;
+  const f = folders().find(x => x.id === id);
+  const section = area === 'proj' ? '💻 Projetos' : '📚 Estudos';
+  document.getElementById('breadcrumb').innerHTML = `DevSpace / ${section} / <span>${f.icon} ${f.name}</span>`;
+  renderFolders(); renderContent();
+}
+
+// ══════════════════════════════════════════════
+// FILES
+// ══════════════════════════════════════════════
+function loadFile(e) { Array.from(e.target.files).forEach(f => handleFile(f)); e.target.value = ''; }
+function dropFile(e) { e.preventDefault(); handleDragLeave(); Array.from(e.dataTransfer.files).forEach(f => handleFile(f)); }
+function handleDragOver(e) { e.preventDefault(); document.getElementById('dropzone').classList.add('drag-over'); }
+function handleDragLeave() { document.getElementById('dropzone').classList.remove('drag-over'); }
+
+function handleFile(file) {
+  const id = Date.now() + Math.random();
+  blobStore[id] = file;
+  const entry = { id, name: file.name, type: file.type, size: file.size, folder: currentFolder, added: Date.now() };
+  if (area === 'study') studyFiles.push(entry); else projFiles.push(entry);
+  saveData(); renderFolders(); renderContent(); toast('✓ ' + file.name);
+}
+
+function deleteFile(id) {
+  if (area === 'study') studyFiles = studyFiles.filter(f => f.id != id);
+  else projFiles = projFiles.filter(f => f.id != id);
+  delete blobStore[id];
+  saveData(); renderFolders(); renderContent(); toast('🗑 Arquivo removido');
+}
+
+function moveFileTo(folderId) {
+  if (!draggedFileId) return;
+  const list = area === 'study' ? studyFiles : projFiles;
+  const f = list.find(x => x.id == draggedFileId);
+  if (f) { f.folder = folderId; saveData(); renderFolders(); renderContent(); }
+}
+
+// ══════════════════════════════════════════════
+// VIEW
+// ══════════════════════════════════════════════
+function setView(mode) {
+  if (area === 'proj') return;
+  viewMode = mode;
+  document.getElementById('btnGrid').classList.toggle('active', mode === 'grid');
+  document.getElementById('btnList').classList.toggle('active', mode === 'list');
+  renderContent();
+}
+
+// ══════════════════════════════════════════════
+// ICONS / COLORS
+// ══════════════════════════════════════════════
+function getFileIcon(file) {
+  if (file.type && file.type.startsWith('image')) return '🖼';
+  if (file.type === 'application/pdf') return '📄';
+  const ext = (file.name || '').split('.').pop().toLowerCase();
+  const m = { js:'⚡',ts:'🔷',jsx:'⚡',tsx:'🔷',html:'🌐',htm:'🌐',css:'🎨',scss:'🎨',py:'🐍',json:'📋',md:'📝',txt:'📝',xml:'📋',yml:'⚙',yaml:'⚙',sh:'🖥',bash:'🖥',java:'☕',c:'⚙',cpp:'⚙',cs:'🎯',php:'🐘',rb:'💎',go:'🐹',rs:'🦀',zip:'📦',rar:'📦' };
+  return m[ext] || '📎';
+}
+
+function getExtColor(ext) {
+  const m = { py:'#3776ab',html:'#e34c26',js:'#f0db4f',ts:'#3178c6',css:'#264de4',scss:'#c6538c',json:'#8bc34a',md:'#607d8b',java:'#ed8b00',go:'#00add8',rs:'#ce422b',jsx:'#61dafb',tsx:'#61dafb',c:'#888',cpp:'#888',cs:'#68217a',rb:'#cc342d' };
+  return m[ext] || '#4a5f7a';
+}
+
+function formatSize(bytes) {
+  if (!bytes) return '–';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(1) + ' MB';
+}
+
+// ══════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════
+function renderContent() {
+  const ca = document.getElementById('contentArea');
+  if (currentFolder === null) {
+    const isProj = area === 'proj';
+    ca.innerHTML = `<div class="empty-state"><div class="big">${isProj ? '💻' : '📚'}</div><h3>${isProj ? 'Área de Projetos' : 'Área de Estudos'}</h3><p>${isProj ? 'Selecione um projeto para ver seus arquivos e escrever a documentação.' : 'Selecione uma pasta para visualizar seus materiais de estudo.'}</p></div>`;
+    return;
+  }
+  const list = filesMeta().filter(f => f.folder === currentFolder);
+  const folder = folders().find(f => f.id === currentFolder);
+  if (area === 'proj') renderProjectView(folder, list, ca);
+  else renderStudyView(list, ca);
+}
+
+function renderStudyView(list, ca) {
+  let html = '';
+  if (!list.length) { html = `<div class="no-files"><div class="big">📭</div><p>Pasta vazia.<br>Arraste um arquivo acima para adicionar.</p></div>`; }
+  else if (viewMode === 'grid') {
+    html += '<div class="file-grid">';
+    list.forEach(f => { const ext = f.name.split('.').pop().toLowerCase(); const c = getExtColor(ext); html += `<div class="file-card" onclick="previewFile('${f.id}')" draggable="true" ondragstart="draggedFileId='${f.id}'"><div class="file-icon">${getFileIcon(f)}</div><div class="file-name" title="${f.name}">${f.name}</div><div class="file-size">${formatSize(f.size)}</div><span class="file-ext-badge" style="background:${c}22;color:${c}">.${ext}</span><button class="file-del" onclick="event.stopPropagation();deleteFile('${f.id}')">✕</button></div>`; });
+    html += '</div>';
+  } else {
+    html += '<div class="file-list-view">';
+    list.forEach(f => { html += `<div class="file-row" onclick="previewFile('${f.id}')" draggable="true" ondragstart="draggedFileId='${f.id}'"><div class="file-icon">${getFileIcon(f)}</div><div class="file-name">${f.name}</div><div class="file-size">${formatSize(f.size)}</div><button class="file-del" onclick="event.stopPropagation();deleteFile('${f.id}')">✕</button></div>`; });
+    html += '</div>';
+  }
+  ca.innerHTML = html;
+}
+
+function renderProjectView(folder, list, ca) {
+  const fid = currentFolder;
+  const doc = projDocs[fid] || '';
+  const langLabels = { py:'Python',html:'HTML/CSS',js:'JavaScript',ts:'TypeScript',java:'Java',c:'C/C++',cs:'C#',php:'PHP',rb:'Ruby',go:'Go',rs:'Rust',other:'Outro' };
+  const langColors = { py:'#3776ab',html:'#e34c26',js:'#f7df1e',ts:'#3178c6',java:'#ed8b00',c:'#888',cs:'#68217a',php:'#777bb4',rb:'#cc342d',go:'#00add8',rs:'#ce422b',other:'#666' };
+  let langInfo = '';
+  if (folder.lang) { const bg = langColors[folder.lang] || '#666'; langInfo = `<span style="background:${bg}22;color:${bg};border:1px solid ${bg}44;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700">${langLabels[folder.lang] || folder.lang}</span>`; }
+  let filesHtml = !list.length ? `<div style="font-size:11px;color:var(--muted);padding:8px 0 4px">Nenhum arquivo. Arraste arquivos acima.</div>` : '';
+  list.forEach(f => { const ext = f.name.split('.').pop().toLowerCase(); const c = getExtColor(ext); filesHtml += `<div class="proj-file-row" onclick="previewFile('${f.id}')"><span class="f-icon">${getFileIcon(f)}</span><span class="f-name">${f.name}</span><span style="background:${c}22;color:${c};padding:1px 5px;border-radius:3px;font-size:9px;font-weight:700">.${ext}</span><span class="f-size">${formatSize(f.size)}</span><button class="f-del" onclick="event.stopPropagation();deleteFile('${f.id}')">✕</button></div>`; });
+  ca.innerHTML = `<div class="proj-card"><div class="proj-card-header"><div class="proj-card-icon">${folder.icon}</div><div class="proj-card-info"><div class="proj-card-name">${folder.name}</div><div class="proj-card-meta" style="display:flex;align-items:center;gap:8px;margin-top:4px">${langInfo}<span style="color:var(--muted);font-size:10px">${list.length} arquivo${list.length!==1?'s':''}</span></div></div><div class="proj-card-actions"><button class="proj-btn danger" onclick="if(confirm('Excluir projeto e todos os arquivos?'))deleteFolder(${fid})">🗑 Excluir</button></div></div><div class="proj-files-section"><div class="proj-section-label">📁 Arquivos do Projeto</div><div class="proj-files-list">${filesHtml}</div></div><div class="proj-doc-section"><div class="proj-section-label">📋 Documentação &amp; Notas</div><textarea class="proj-doc-area" id="docArea_${fid}" placeholder="Descreva o projeto, como executar, dependências, observações, comandos úteis..." oninput="saveDoc(${fid})">${doc}</textarea></div></div>`;
+}
+
+function saveDoc(fid) {
+  projDocs[fid] = document.getElementById('docArea_' + fid).value;
+  saveData();
+}
+
+// ══════════════════════════════════════════════
+// PREVIEW
+// ══════════════════════════════════════════════
+async function previewFile(id) {
+  const allFiles = [...studyFiles, ...projFiles];
+  const meta = allFiles.find(f => String(f.id) === String(id));
+  const file = blobStore[id];
+  const old = document.getElementById('previewPanel');
+  if (old) old.remove();
+  const wrapper = document.createElement('div');
+  wrapper.id = 'previewPanel'; wrapper.className = 'preview-panel';
+  if (!file) { wrapper.innerHTML = `<div class="preview-header"><span class="preview-title">${meta ? meta.name : 'Arquivo'}</span><button class="preview-close" onclick="document.getElementById('previewPanel').remove()">✕</button></div><div class="preview-body" style="color:var(--muted);font-size:11px">⚠ Prévia indisponível após recarregar. Re-adicione o arquivo para visualizá-lo.</div>`; document.getElementById('contentArea').prepend(wrapper); return; }
+  wrapper.innerHTML = `<div class="preview-header"><span class="preview-title">${getFileIcon(meta)} ${meta.name}</span><button class="preview-close" onclick="document.getElementById('previewPanel').remove()">✕</button></div><div class="preview-body" id="previewBody">Carregando...</div>`;
+  document.getElementById('contentArea').prepend(wrapper);
+  const body = document.getElementById('previewBody');
+  const ext = meta.name.split('.').pop().toLowerCase();
+  if (meta.type === 'application/pdf' || ext === 'pdf') {
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument(new Uint8Array(buf)).promise;
+    body.innerHTML = '';
+    for (let i = 1; i <= pdf.numPages; i++) { const page = await pdf.getPage(i); const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d'); const vp = page.getViewport({ scale: 1.4 }); canvas.width = vp.width; canvas.height = vp.height; await page.render({ canvasContext: ctx, viewport: vp }).promise; body.appendChild(canvas); }
+  } else if (meta.type.startsWith('image')) {
+    body.innerHTML = `<img src="${URL.createObjectURL(file)}" style="max-width:100%;border-radius:8px">`;
+  } else if (meta.type.startsWith('text') || ['js','ts','jsx','tsx','html','css','scss','py','json','md','xml','yml','yaml','sh','bash','java','c','cpp','cs','php','rb','go','rs'].includes(ext)) {
+    const text = await file.text();
+    const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    body.innerHTML = `<pre><code class="language-${ext}">${escaped}</code></pre>`;
+    hljs.highlightAll();
+  } else {
+    body.innerHTML = `<div style="color:var(--muted);font-size:12px;text-align:center;padding:24px">Prévia não suportada.<br><br><span style="font-size:28px">${getFileIcon(meta)}</span></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════
+function updateStats() {
+  const fl = folders().length, fm = filesMeta().length;
+  const word = area === 'proj' ? 'projeto' : 'pasta';
+  document.getElementById('statFolders').textContent = fl + ' ' + word + (fl !== 1 ? 's' : '');
+  document.getElementById('statFiles').textContent   = fm + ' arquivo' + (fm !== 1 ? 's' : '');
+}
+
+// ══════════════════════════════════════════════
+// BOT
+// ══════════════════════════════════════════════
+let botOpen = false;
+const botHistory = [];
+
+const SUGGESTIONS = [
+  'Como criar uma pasta?',
+  'Como adicionar arquivos?',
+  'Como organizar projetos?',
+  'Dicas de produtividade',
+  'Como trocar minha senha?',
+  'Como funciona o DevSpace?',
+];
+
+function toggleBot() {
+  botOpen = !botOpen;
+  document.getElementById('botPanel').classList.toggle('hidden', !botOpen);
+  if (botOpen) document.getElementById('botInput').focus();
+}
+
+function botGreet(user) {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+  addBotMsg(`${greeting}, **${user.name}**! 👋 Sou o DevBot, seu assistente no DevSpace. Posso te ajudar a organizar estudos, gerenciar projetos e tirar dúvidas. Como posso ajudar?`, 'bot');
+  renderSuggestions();
+}
+
+function renderSuggestions() {
+  const container = document.getElementById('botSuggestions');
+  container.innerHTML = SUGGESTIONS.map(s => `<button class="bot-suggestion" onclick="sendBotMsg('${s}')">${s}</button>`).join('');
+}
+
+function addBotMsg(text, role) {
+  const msgs = document.getElementById('botMessages');
+  const div = document.createElement('div');
+  div.className = `bot-msg ${role}`;
+  div.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('botMessages');
+  const div = document.createElement('div');
+  div.className = 'bot-typing'; div.id = 'botTyping';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function hideTyping() { const el = document.getElementById('botTyping'); if (el) el.remove(); }
+
+function sendBot() {
+  const input = document.getElementById('botInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  sendBotMsg(text);
+}
+
+async function sendBotMsg(text) {
+  document.getElementById('botSuggestions').innerHTML = '';
+  addBotMsg(text, 'user');
+  botHistory.push({ role: 'user', content: text });
+  showTyping();
+
+  const user = DB.getSession();
+  const userInfo = user ? `O usuário se chama ${user.name} e usa o email ${user.email}.` : '';
+  const appStats = `O usuário tem ${studyFolders.length} pasta(s) de estudo com ${studyFiles.length} arquivo(s), e ${projFolders.length} projeto(s) com ${projFiles.length} arquivo(s).`;
+
+  const systemPrompt = `Você é o DevBot, assistente inteligente do DevSpace — uma plataforma de organização de estudos e projetos de desenvolvimento. ${userInfo} ${appStats}
+
+Ajude o usuário com:
+- Como usar o DevSpace (criar pastas, projetos, adicionar arquivos, visualizar, etc)
+- Dicas de produtividade e organização de estudos
+- Sugestões de organização de projetos de programação
+- Dúvidas gerais de programação e tecnologia
+- Perfil e configurações da conta
+
+Seja amigável, conciso e use emojis com moderação. Responda sempre em português. Máximo 3 parágrafos curtos.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: botHistory.slice(-10),
+      })
+    });
+    const data = await response.json();
+    hideTyping();
+    const reply = data.content?.map(c => c.text || '').join('') || 'Desculpe, não consegui processar sua mensagem.';
+    botHistory.push({ role: 'assistant', content: reply });
+    addBotMsg(reply, 'bot');
+  } catch (err) {
+    hideTyping();
+    addBotMsg('Ops! Houve um erro de conexão. Tente novamente.', 'bot');
+  }
+  renderSuggestions();
+}
+</script>
+</body>
+</html>
